@@ -13,7 +13,7 @@
 ## Risky settings
 
 - Settings that run commands or load code are critical. Settings that weaken security (`StrictHostKeyChecking no`, `UserKnownHostsFile /dev/null`, `ForwardAgent`, X11 forwarding, control sockets in `/tmp`) are warnings.
-- A change that adds an active critical setting needs explicit confirmation: `--allow-dangerous` in the CLI, or typing `yes` in the TUI and the app. Re-enabling a disabled block that contains one counts as adding it.
+- A change that adds an active critical or warning setting needs explicit confirmation: `--allow-dangerous` in the CLI, or typing `yes` in the TUI and the app. Re-enabling a disabled block that contains one counts as adding it.
 - `connect` and `test` check ssh's resolved settings first, and ask before connecting to a host that would run a command.
 - `doctor` lists every risky setting in the file.
 

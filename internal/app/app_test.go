@@ -118,6 +118,33 @@ func TestDangerGate(t *testing.T) {
 	}
 }
 
+func TestWeakeningNeedsConfirmation(t *testing.T) {
+	a, _ := open(t, "")
+	c, err := a.AddPlan(HostSpec{Alias: "w", Options: map[string]string{"HostName": "h", "StrictHostKeyChecking": "no"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.NewDangers) != 1 || c.NewDangers[0].Level != "warning" {
+		t.Fatalf("dangers %+v", c.NewDangers)
+	}
+	if _, err := a.Commit(c, false); !errors.Is(err, ErrDangerous) {
+		t.Errorf("want ErrDangerous, got %v", err)
+	}
+}
+
+func TestMultiOrderIsStable(t *testing.T) {
+	a, _ := open(t, "")
+	spec := HostSpec{Alias: "m", Options: map[string]string{"HostName": "h"},
+		Multi: map[string][]string{"IdentityFile": {"~/.ssh/a"}, "LocalForward": {"8080 localhost:80"}, "DynamicForward": {"1080"}}}
+	first, _ := a.AddPlan(spec)
+	for i := 0; i < 20; i++ {
+		c, _ := a.AddPlan(spec)
+		if c.After != first.After {
+			t.Fatal("option order changed between runs")
+		}
+	}
+}
+
 func TestShadowNote(t *testing.T) {
 	a, _ := open(t, "Host *\n  User root\n")
 	// Insert an explicit block after Host * by hand to force shadowing.

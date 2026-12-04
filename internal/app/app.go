@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"unicode"
@@ -97,7 +98,9 @@ func (a *App) Plan(mutate func(f *config.File) error) (*Change, error) {
 		}
 	}
 	for _, x := range validate.Audit(f) {
-		if x.Active && x.Level == validate.Critical && !old[x.Host+"\x00"+x.Key+"\x00"+x.Value+"\x00"+x.Message] {
+		// Both code-running (critical) and weakening (warning) settings need
+		// explicit confirmation when a change adds them.
+		if x.Active && x.Level != validate.None && !old[x.Host+"\x00"+x.Key+"\x00"+x.Value+"\x00"+x.Message] {
 			c.NewDangers = append(c.NewDangers, x)
 		}
 	}
@@ -195,6 +198,17 @@ func sortedKeys(m map[string]string) []string {
 	return ks
 }
 
+// multiKeys returns map keys sorted, so a dry run and the real write
+// always produce the same file.
+func multiKeys(m map[string][]string) []string {
+	ks := make([]string, 0, len(m))
+	for k := range m {
+		ks = append(ks, k)
+	}
+	sort.Strings(ks)
+	return ks
+}
+
 func optionKVs(spec HostSpec) ([]config.KV, error) {
 	var out []config.KV
 	for _, k := range sortedKeys(spec.Options) {
@@ -208,8 +222,8 @@ func optionKVs(spec HostSpec) ([]config.KV, error) {
 		}
 		out = append(out, config.KV{Key: canon, Value: text})
 	}
-	for k, vs := range spec.Multi {
-		for _, v := range vs {
+	for _, k := range multiKeys(spec.Multi) {
+		for _, v := range spec.Multi[k] {
 			canon, text, _, err := validate.Option(k, v)
 			if err != nil {
 				return nil, err
@@ -299,7 +313,8 @@ func (a *App) EditPlan(name string, spec HostSpec) (*Change, error) {
 		}
 		sets = append(sets, set{canon, []string{text}})
 	}
-	for k, vs := range spec.Multi {
+	for _, k := range multiKeys(spec.Multi) {
+		vs := spec.Multi[k]
 		s, ok := validate.Lookup(k)
 		if !ok {
 			return nil, fmt.Errorf("option %q is not supported by sshcm", k)

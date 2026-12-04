@@ -182,6 +182,32 @@ func TestEditRenameAndDelete(t *testing.T) {
 	}
 }
 
+func TestEditCatchAllAndUnusualValues(t *testing.T) {
+	m, p := setup(t, "Host *\n  User me\n\nHost odd\n  HostName %h.internal\n")
+	press(m, "e")
+	for i := 0; i < 6; i++ {
+		press(m, "tab")
+	}
+	typeText(m, "base")
+	press(m, "ctrl+s")
+	if m.mode != mConfirm {
+		t.Fatalf("editing Host * failed: %q", m.form.err)
+	}
+	press(m, "enter")
+	if !strings.HasPrefix(read(t, p), "# @tags: base\nHost *\n") {
+		t.Errorf("got %q", read(t, p))
+	}
+	press(m, "down", "e")
+	for i := 0; i < 6; i++ {
+		press(m, "tab")
+	}
+	typeText(m, "x")
+	press(m, "ctrl+s")
+	if m.mode != mConfirm {
+		t.Fatalf("editing a host with an unusual HostName failed: %q", m.form.err)
+	}
+}
+
 func TestSearchAndTags(t *testing.T) {
 	m, _ := setup(t, "# @tags: prod\nHost web\n  HostName w.example\n\nHost db\n  HostName d.example\n")
 	press(m, "/")

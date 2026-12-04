@@ -165,6 +165,11 @@ func (f *form) submit() tea.Cmd {
 	f.err = ""
 	for _, fl := range f.fields {
 		v := strings.TrimSpace(fl.in.Value())
+		// Only check what the user changed, so blocks with existing values
+		// outside the strict rules (or "Host *") stay editable.
+		if f.kind == formEdit && v == fl.orig {
+			continue
+		}
 		if err := validate.Text(v); err != nil {
 			f.err = fl.label + ": " + err.Error()
 			return nil

@@ -31,7 +31,7 @@ sshcm edit web --port 22 --unset User --rename web1
 sshcm disable web | enable web | toggle web
 sshcm dup web web-staging
 sshcm rm web --yes
-sshcm undo                              # restore the latest backup
+sshcm undo                              # restore the latest backup (see note below)
 sshcm backups
 sshcm keys                              # identity files found in ~/.ssh
 sshcm import                            # known_hosts candidates; import NAME... or --all
@@ -42,6 +42,8 @@ sshcm options                           # options sshcm can write
 ```
 
 Every write command accepts `--dry-run` to print the diff, `--json` for machine output and `--expect-hash` to write only if the file is unchanged. Hosts can be named by any pattern on their `Host` line, or by `#N`, the block's position in the file.
+
+Every save first backs up the current file, and so does `undo`. Running `undo` twice therefore brings back the change you just undid. To go further back, pick a specific file from `sshcm backups` and run `sshcm undo NAME`.
 
 Exit codes: 0 ok, 1 error, 2 usage, 3 needs `--allow-dangerous`, 4 file changed on disk.
 
