@@ -137,8 +137,9 @@ func (m *Model) renderList() string {
 			b.WriteString("\n" + strings.Join(info, "\n") + "\n")
 		}
 	}
-	b.WriteString("\n" + sDim.Render("space toggle  a add  e edit  d delete  y duplicate  u undo") + "\n" +
-		sDim.Render("c connect  o terminal  t test  / search  T tag  s sort  ? help  q quit"))
+	b.WriteString("\n" + sDim.Render("space toggle  e enable  d disable  enter edit  a add  del delete") + "\n" +
+		sDim.Render("y duplicate  u undo  c connect  o terminal  t test") + "\n" +
+		sDim.Render("/ search  T tag  s sort  ? help  q quit"))
 	return b.String()
 }
 
@@ -255,11 +256,12 @@ func (m *Model) renderImport() string {
 const help = `sshcm keys
 
   up/down, j/k   move            space    enable or disable
-  /              search          a        add host
-  T              cycle tag       e/enter  edit host
-  s              name/file order
-  esc            clear filters   y        duplicate host
-  r              reload file     d        delete host
+  /              search          e        enable host
+  T              cycle tag       d        disable host
+  s              name/file order enter    edit host
+  esc            clear filters   a        add host
+  r              reload file     y        duplicate host
+                                 del      delete host
                                  u        undo last change
   c              connect here    b        backups
   o              open Terminal   i        import from known_hosts

@@ -49,7 +49,7 @@ Exit codes: 0 ok, 1 error, 2 usage, 3 needs `--allow-dangerous`, 4 file changed 
 
 ## Terminal UI
 
-`space` toggle, `a` add, `e` edit, `y` duplicate, `d` delete, `u` undo, `b` backups, `i` import, `D` doctor, `c` connect, `o` open in Terminal, `t` test, `/` search, `T` cycle tag filter, `s` switch between name and file order, `?` help. Hosts are sorted by name by default; the file keeps its order, since ssh uses the first matching block. Every change shows a diff before it is saved.
+`space` toggle, `e` enable, `d` disable, `enter` edit, `a` add, `y` duplicate, `delete` delete, `u` undo, `b` backups, `i` import, `D` doctor, `c` connect, `o` open in Terminal, `t` test, `/` search, `T` cycle tag filter, `s` switch between name and file order, `?` help. Hosts are sorted by name by default; the file keeps its order, since ssh uses the first matching block. Every change shows a diff before it is saved.
 
 ## Mac app
 

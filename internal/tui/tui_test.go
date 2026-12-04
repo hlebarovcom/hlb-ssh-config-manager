@@ -159,7 +159,7 @@ func TestDangerNeedsTypedYes(t *testing.T) {
 
 func TestEditRenameAndDelete(t *testing.T) {
 	m, p := setup(t, "Host a\n  HostName x\n  User u\n")
-	press(m, "e")
+	press(m, "enter")
 	for i := 0; i < 1; i++ {
 		press(m, "backspace")
 	}
@@ -172,7 +172,7 @@ func TestEditRenameAndDelete(t *testing.T) {
 	if got := read(t, p); got != "Host b\n  HostName x\n" {
 		t.Fatalf("got %q (form err %v)", got, m.form)
 	}
-	press(m, "d", "y")
+	press(m, "backspace", "y")
 	if got := read(t, p); got != "" {
 		t.Errorf("got %q", got)
 	}
@@ -184,7 +184,7 @@ func TestEditRenameAndDelete(t *testing.T) {
 
 func TestEditCatchAllAndUnusualValues(t *testing.T) {
 	m, p := setup(t, "Host *\n  User me\n\nHost odd\n  HostName %h.internal\n")
-	press(m, "e")
+	press(m, "enter")
 	for i := 0; i < 6; i++ {
 		press(m, "tab")
 	}
@@ -197,7 +197,7 @@ func TestEditCatchAllAndUnusualValues(t *testing.T) {
 	if !strings.HasPrefix(read(t, p), "# @tags: base\nHost *\n") {
 		t.Errorf("got %q", read(t, p))
 	}
-	press(m, "down", "e")
+	press(m, "down", "enter")
 	for i := 0; i < 6; i++ {
 		press(m, "tab")
 	}
@@ -223,6 +223,30 @@ func TestSortedByNameAndToggle(t *testing.T) {
 	press(m, "s")
 	if names() != "zeta,Alpha,mid" {
 		t.Errorf("file order %s", names())
+	}
+}
+
+func TestEnableDisableKeys(t *testing.T) {
+	m, p := setup(t, "Host a\n  HostName x\n")
+	press(m, "e")
+	if m.mode != mList || !strings.Contains(m.status, "already enabled") {
+		t.Fatalf("e on enabled host: mode %v status %q", m.mode, m.status)
+	}
+	press(m, "d", "y")
+	if !strings.HasPrefix(read(t, p), "#[sshcm:off] Host a") {
+		t.Fatalf("d did not disable: %q", read(t, p))
+	}
+	press(m, "d")
+	if !strings.Contains(m.status, "already disabled") {
+		t.Errorf("status %q", m.status)
+	}
+	press(m, "e", "y")
+	if read(t, p) != "Host a\n  HostName x\n" {
+		t.Errorf("e did not enable: %q", read(t, p))
+	}
+	m.Update(tea.KeyPressMsg{Code: tea.KeyDelete})
+	if m.mode != mConfirm || !strings.Contains(m.conf.title, "Delete") {
+		t.Errorf("delete key: mode %v", m.mode)
 	}
 }
 

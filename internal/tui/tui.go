@@ -311,7 +311,25 @@ func (m *Model) updateList(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.form = newAddForm(m)
 		m.mode = mForm
 		return m, m.form.focus()
-	case "e", "enter":
+	case "e", "d":
+		if h, ok := m.current(); ok {
+			on := k.String() == "e"
+			if h.Enabled == on {
+				state := "disabled"
+				if on {
+					state = "enabled"
+				}
+				m.setStatus(h.Name()+" is already "+state, false)
+				return m, nil
+			}
+			verb := "Disable"
+			if on {
+				verb = "Enable"
+			}
+			c, err := m.a.EnablePlan(m.name(h), &on)
+			return m, m.ask(verb+" "+h.Name(), c, err)
+		}
+	case "enter":
 		if h, ok := m.current(); ok {
 			if h.ReadOnly() {
 				m.setStatus("this block is read-only in sshcm", true)
@@ -336,7 +354,7 @@ func (m *Model) updateList(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			}
 			return m, m.ask(verb+" "+h.Name(), c, err)
 		}
-	case "d", "delete":
+	case "delete", "backspace":
 		if h, ok := m.current(); ok {
 			c, err := m.a.RemovePlan(m.name(h))
 			return m, m.ask("Delete "+h.Name(), c, err)
