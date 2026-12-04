@@ -13,11 +13,42 @@ A disabled host stays where it is. Every line of its block gets a marker, so ssh
 
 Lines the tool does not change are written back byte for byte. That covers comments, blank lines, indentation, CRLF line endings and options it does not know about.
 
-## Install
+## Install for the team
+
+Needs the [GitHub CLI](https://cli.github.com) logged in with access to this repo (`gh auth login`).
 
 ```sh
-make build              # ./sshcm
-make app                # dist/SSH Config Manager.app (needs Xcode)
+mkdir -p ~/.local/bin && cd "$(mktemp -d)"
+ARCH=$(uname -m | sed s/x86_64/amd64/)
+gh release download -R hlebarovcom/hlb-ssh-config-manager -p "sshcm-darwin-$ARCH" -p SHA256SUMS
+shasum -a 256 -c SHA256SUMS --ignore-missing      # must print "OK"
+install -m 755 "sshcm-darwin-$ARCH" ~/.local/bin/sshcm
+sshcm version
+```
+
+If `sshcm` is not found, add `~/.local/bin` to your PATH:
+
+```sh
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
+```
+
+To update, run the same steps again. Downloading with `gh` (not the browser) avoids the macOS "cannot be opened" warning for unsigned binaries.
+
+Before the first save, check your setup with `sshcm doctor`. Saving sets the config to mode 600.
+
+## Build from source
+
+```sh
+make build && mv sshcm ~/.local/bin/    # CLI and terminal UI
+make app                                # dist/SSH Config Manager.app (needs Xcode)
+```
+
+## Releasing
+
+Push a tag; the Release workflow runs all checks, builds both architectures and publishes the release with checksums.
+
+```sh
+git tag v0.2.0 && git push origin v0.2.0
 ```
 
 ## CLI
