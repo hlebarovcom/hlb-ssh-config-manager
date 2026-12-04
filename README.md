@@ -2,6 +2,8 @@
 
 `sshcm` manages `~/.ssh/config`: add, edit, duplicate and delete hosts, and switch them on or off without deleting them. It ships as a CLI, a terminal UI and a macOS menu bar app.
 
+![sshcm terminal UI](docs/tui.png)
+
 ## How "off" works
 
 A disabled host stays where it is. Every line of its block gets a marker, so ssh reads it as a comment:
