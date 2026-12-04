@@ -58,6 +58,12 @@ func (m *multi) Set(s string) error { *m = append(*m, s); return nil }
 
 type usageErr struct{ msg string }
 
+// riskErr carries what connecting would run, for the JSON error.
+type riskErr struct{ risks []string }
+
+func (r riskErr) Error() string { return app.ErrDangerous.Error() }
+func (r riskErr) Unwrap() error { return app.ErrDangerous }
+
 func (u usageErr) Error() string { return u.msg }
 
 func (e *env) globals(fs *flag.FlagSet) {
@@ -137,7 +143,12 @@ func (e *env) fail(err error) int {
 		code = ExitConflict
 	}
 	if e.json {
-		_ = json.NewEncoder(e.out).Encode(map[string]any{"error": err.Error(), "code": code})
+		r := map[string]any{"error": err.Error(), "code": code}
+		var re riskErr
+		if errors.As(err, &re) {
+			r["risks"] = re.risks
+		}
+		_ = json.NewEncoder(e.out).Encode(r)
 	} else {
 		fmt.Fprintln(e.err, "sshcm: "+app.Clean(err.Error()))
 		if code == ExitUsage {
@@ -980,7 +991,7 @@ func (e *env) resolveConnect(a *app.App, name string) error {
 				fmt.Fprintln(e.err, "  "+app.Clean(r))
 			}
 		}
-		return app.ErrDangerous
+		return riskErr{risks}
 	}
 	return nil
 }
