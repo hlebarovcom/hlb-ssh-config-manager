@@ -327,7 +327,20 @@ func (m *Model) updateList(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 				verb = "Enable"
 			}
 			c, err := m.a.EnablePlan(m.name(h), &on)
-			return m, m.ask(verb+" "+h.Name(), c, err)
+			if err != nil {
+				m.setStatus(err.Error(), true)
+				return m, nil
+			}
+			// Apply at once; every save is backed up and u undoes it. Enabling
+			// a block with risky settings still goes through the typed yes.
+			if len(c.NewDangers) > 0 {
+				return m, m.ask(verb+" "+h.Name(), c, nil)
+			}
+			m.commit(c, false)
+			if !m.isErr {
+				m.setStatus(strings.ToLower(verb)+"d "+h.Name(), false)
+			}
+			return m, nil
 		}
 	case "enter":
 		if h, ok := m.current(); ok {

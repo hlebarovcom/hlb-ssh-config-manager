@@ -232,7 +232,7 @@ func TestEnableDisableKeys(t *testing.T) {
 	if m.mode != mList || !strings.Contains(m.status, "already enabled") {
 		t.Fatalf("e on enabled host: mode %v status %q", m.mode, m.status)
 	}
-	press(m, "d", "y")
+	press(m, "d")
 	if !strings.HasPrefix(read(t, p), "#[sshcm:off] Host a") {
 		t.Fatalf("d did not disable: %q", read(t, p))
 	}
@@ -240,13 +240,24 @@ func TestEnableDisableKeys(t *testing.T) {
 	if !strings.Contains(m.status, "already disabled") {
 		t.Errorf("status %q", m.status)
 	}
-	press(m, "e", "y")
+	press(m, "e")
 	if read(t, p) != "Host a\n  HostName x\n" {
 		t.Errorf("e did not enable: %q", read(t, p))
 	}
 	m.Update(tea.KeyPressMsg{Code: tea.KeyDelete})
 	if m.mode != mConfirm || !strings.Contains(m.conf.title, "Delete") {
 		t.Errorf("delete key: mode %v", m.mode)
+	}
+}
+
+func TestEnableRiskyStillAsks(t *testing.T) {
+	m, p := setup(t, "#[sshcm:off] Host a\n#[sshcm:off]   ProxyCommand nc %h %p\n")
+	press(m, "e")
+	if m.mode != mConfirm || !m.conf.needYes {
+		t.Fatalf("risky enable applied without confirmation")
+	}
+	if !strings.HasPrefix(read(t, p), "#[sshcm:off]") {
+		t.Error("file changed before confirmation")
 	}
 }
 
