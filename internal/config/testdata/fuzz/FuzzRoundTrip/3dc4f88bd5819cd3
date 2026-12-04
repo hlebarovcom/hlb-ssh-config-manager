@@ -1,0 +1,2 @@
+go test fuzz v1
+string("#[sshcm:off]Host 00")
