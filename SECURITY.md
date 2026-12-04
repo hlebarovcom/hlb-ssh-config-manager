@@ -64,4 +64,4 @@ Text that comes from the file is escaped before it reaches the terminal, so a cr
 
 ## Reporting
 
-Report vulnerabilities privately to the repository owners, not in a public issue.
+Report vulnerabilities through GitHub's private vulnerability reporting: [open a draft advisory](https://github.com/hlebarovcom/hlb-ssh-config-manager/security/advisories/new). Please do not open a public issue.

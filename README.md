@@ -15,16 +15,17 @@ A disabled host stays where it is. Every line of its block gets a marker, so ssh
 
 Lines the tool does not change are written back byte for byte. That covers comments, blank lines, indentation, CRLF line endings and options it does not know about.
 
-## Install for the team
+## Install
 
-Needs the [GitHub CLI](https://cli.github.com) logged in with access to this repo (`gh auth login`).
+macOS, Apple Silicon or Intel. Downloads the latest release, checks its checksum and installs it to `~/.local/bin`:
 
 ```sh
-mkdir -p ~/.local/bin && cd "$(mktemp -d)"
 ARCH=$(uname -m | sed s/x86_64/amd64/)
-gh release download -R hlebarovcom/hlb-ssh-config-manager -p "sshcm-darwin-$ARCH" -p SHA256SUMS
+BASE=https://github.com/hlebarovcom/hlb-ssh-config-manager/releases/latest/download
+cd "$(mktemp -d)"
+curl -fsSL -O "$BASE/sshcm-darwin-$ARCH" -O "$BASE/SHA256SUMS"
 shasum -a 256 -c SHA256SUMS --ignore-missing      # must print "OK"
-install -m 755 "sshcm-darwin-$ARCH" ~/.local/bin/sshcm
+mkdir -p ~/.local/bin && install -m 755 "sshcm-darwin-$ARCH" ~/.local/bin/sshcm
 sshcm version
 ```
 
@@ -34,7 +35,7 @@ If `sshcm` is not found, add `~/.local/bin` to your PATH:
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
 ```
 
-To update, run the same steps again. Downloading with `gh` (not the browser) avoids the macOS "cannot be opened" warning for unsigned binaries.
+To update, run the same steps again. Download with `curl` as shown, not the browser: browser downloads get the macOS "cannot be opened" warning because the binary is not notarized. Releases and checksums are on the [releases page](https://github.com/hlebarovcom/hlb-ssh-config-manager/releases).
 
 Before the first save, check your setup with `sshcm doctor`. Saving sets the config to mode 600.
 
@@ -96,7 +97,7 @@ NOTARY_PROFILE=sshcm-notary ./scripts/notarize.sh       # after notarytool store
 
 ## Security
 
-See [SECURITY.md](SECURITY.md).
+See [SECURITY.md](SECURITY.md). Report vulnerabilities through [private vulnerability reporting](https://github.com/hlebarovcom/hlb-ssh-config-manager/security/advisories/new), not public issues.
 
 ## Development
 

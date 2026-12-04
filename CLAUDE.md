@@ -23,6 +23,15 @@ Linters live in `$(go env GOPATH)/bin`; versions are pinned in `.github/workflow
 - `internal/app`: shared plan/commit logic, diff, `Clean` for terminal output.
 - `internal/cli`, `internal/tui`: front ends. `macos/`: app that calls the bundled CLI with `--json`.
 
+## Public repository
+
+This repo is public. Nothing from a real ssh config may end up in it.
+
+- Never commit real host names, IPs, user names, key paths or config contents: not in code, tests, fuzz corpora, docs, commit messages or screenshots.
+- Use sample data only: `example.com` / `example.net` names, documentation IPs (`192.0.2.x`, `198.51.100.x`, `203.0.113.x`) or private ranges.
+- Generate screenshots (`docs/tui.png`) from a sample config in a temp dir, never from `~/.ssh/config`.
+- Security issues are handled through GitHub private vulnerability reporting, not public issues.
+
 ## Rules
 
 - Never read or write the real `~/.ssh/config` in tests or experiments. Use `t.TempDir()` and `--config` / `SSHCM_CONFIG`. Never print its contents.
