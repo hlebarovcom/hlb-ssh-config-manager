@@ -73,6 +73,7 @@ type Model struct {
 	search  input
 	query   string
 	tag     string
+	byFile  bool // show file order instead of alphabetical
 	form    *form
 	conf    *confirm
 	status  string
@@ -101,6 +102,9 @@ func New(a *app.App) *Model {
 
 func (m *Model) refresh() {
 	m.all = m.a.File.Hosts()
+	if !m.byFile {
+		app.SortByName(m.all)
+	}
 	m.hosts = m.hosts[:0]
 	for _, h := range m.all {
 		if m.tag != "" && !hasTag(h, m.tag) {
@@ -274,6 +278,17 @@ func (m *Model) updateList(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "esc":
 		m.query, m.tag = "", ""
 		m.refresh()
+	case "s":
+		if h, ok := m.current(); ok {
+			m.focus = h.Name()
+		}
+		m.byFile = !m.byFile
+		m.refresh()
+		if m.byFile {
+			m.setStatus("sorted by file order", false)
+		} else {
+			m.setStatus("sorted by name", false)
+		}
 	case "T":
 		ts := m.tags()
 		next := ""

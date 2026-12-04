@@ -208,6 +208,24 @@ func TestEditCatchAllAndUnusualValues(t *testing.T) {
 	}
 }
 
+func TestSortedByNameAndToggle(t *testing.T) {
+	m, _ := setup(t, "Host zeta\n  HostName z\n\nHost Alpha\n  HostName a\n\nHost mid\n  HostName m\n")
+	names := func() string {
+		var n []string
+		for _, h := range m.hosts {
+			n = append(n, h.Name())
+		}
+		return strings.Join(n, ",")
+	}
+	if names() != "Alpha,mid,zeta" {
+		t.Errorf("default order %s", names())
+	}
+	press(m, "s")
+	if names() != "zeta,Alpha,mid" {
+		t.Errorf("file order %s", names())
+	}
+}
+
 func TestSearchAndTags(t *testing.T) {
 	m, _ := setup(t, "# @tags: prod\nHost web\n  HostName w.example\n\nHost db\n  HostName d.example\n")
 	press(m, "/")

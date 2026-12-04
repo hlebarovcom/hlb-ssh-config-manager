@@ -66,6 +66,9 @@ func (m *Model) renderList() string {
 	if m.tag != "" {
 		title += "  tag:" + app.Clean(m.tag)
 	}
+	if m.byFile {
+		title += "  (file order)"
+	}
 	b.WriteString(sTitle.Render(title) + "\n")
 	if m.mode == mSearch {
 		b.WriteString(m.search.View() + "\n")
@@ -135,7 +138,7 @@ func (m *Model) renderList() string {
 		}
 	}
 	b.WriteString("\n" + sDim.Render("space toggle  a add  e edit  d delete  y duplicate  u undo") + "\n" +
-		sDim.Render("c connect  o terminal  t test  / search  T tag  ? help  q quit"))
+		sDim.Render("c connect  o terminal  t test  / search  T tag  s sort  ? help  q quit"))
 	return b.String()
 }
 
@@ -254,6 +257,7 @@ const help = `sshcm keys
   up/down, j/k   move            space    enable or disable
   /              search          a        add host
   T              cycle tag       e/enter  edit host
+  s              name/file order
   esc            clear filters   y        duplicate host
   r              reload file     d        delete host
                                  u        undo last change

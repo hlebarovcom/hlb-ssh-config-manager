@@ -49,6 +49,18 @@ func TestJSONFlow(t *testing.T) {
 	}
 }
 
+func TestListSorted(t *testing.T) {
+	p := setup(t, "Host b\n  HostName x\nHost a\n  HostName y\n")
+	_, out, _ := run(t, p, "list")
+	if strings.Index(out, " a ") > strings.Index(out, " b ") {
+		t.Errorf("not sorted:\n%s", out)
+	}
+	_, out, _ = run(t, p, "list", "--file-order")
+	if strings.Index(out, " a ") < strings.Index(out, " b ") {
+		t.Errorf("file order lost:\n%s", out)
+	}
+}
+
 func TestDangerExitCode(t *testing.T) {
 	p := setup(t, "")
 	code, out, _ := run(t, p, "--json", "add", "j", "--hostname", "h", "--opt", "LocalCommand=echo hi")

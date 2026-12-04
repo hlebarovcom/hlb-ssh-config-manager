@@ -284,6 +284,7 @@ func (e *env) list(args []string) error {
 	e.globals(fs)
 	tag := fs.String("tag", "", "only hosts with this tag")
 	q := fs.String("search", "", "only hosts whose name, hostname or description contains this")
+	fileOrder := fs.Bool("file-order", false, "list hosts in file order instead of by name")
 	if _, err := parse(fs, args); err != nil {
 		return err
 	}
@@ -291,8 +292,12 @@ func (e *env) list(args []string) error {
 	if err != nil {
 		return err
 	}
+	all := a.File.Hosts()
+	if !*fileOrder {
+		app.SortByName(all)
+	}
 	var hs []hostOut
-	for _, h := range a.File.Hosts() {
+	for _, h := range all {
 		if *tag != "" && !hasTag(h, *tag) {
 			continue
 		}
@@ -1098,7 +1103,7 @@ Usage: sshcm [--config PATH] [--json] COMMAND [ARGS]
 With no command, sshcm opens the terminal UI.
 
 Hosts
-  list [--tag T] [--search Q]       list hosts
+  list [--tag T] [--search Q]       list hosts by name (--file-order for file order)
   show NAME                         show one host and its risk findings
   add ALIAS --hostname H [flags]    add a host (above any "Host *" block)
   edit NAME [flags]                 change a host
