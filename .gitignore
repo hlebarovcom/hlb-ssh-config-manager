@@ -1,0 +1,7 @@
+/dist/
+/sshcm
+*.test
+*.out
+.DS_Store
+/macos/.build/
+/macos/build/
